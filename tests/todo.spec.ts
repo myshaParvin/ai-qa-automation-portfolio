@@ -44,3 +44,35 @@ test("user can add multiple todos", async ({ page }) => {
 
   await expect(page.getByText("3 items left")).toBeVisible();
 });
+
+test("user can filter todos by status", async ({ page }) => {
+  await page.goto("https://demo.playwright.dev/todomvc");
+
+  const input = page.getByPlaceholder("What needs to be done?");
+  const activeTodo = "Review app behavior";
+  const completedTodo = "Write test cases";
+
+  await input.fill(activeTodo);
+  await input.press("Enter");
+  await input.fill(completedTodo);
+  await input.press("Enter");
+
+  const completedRow = page
+    .locator(".todo-list li")
+    .filter({ hasText: completedTodo });
+
+  await completedRow.getByRole("checkbox").check();
+
+  const filters = page.locator(".filters");
+
+  await filters.getByRole("link", { name: "Active" }).click();
+  await expect(page.locator(".todo-list li")).toHaveCount(1);
+  await expect(page.getByText(activeTodo)).toBeVisible();
+
+  await filters.getByRole("link", { name: "Completed" }).click();
+  await expect(page.locator(".todo-list li")).toHaveCount(1);
+  await expect(page.getByText(completedTodo)).toBeVisible();
+
+  await filters.getByRole("link", { name: "All" }).click();
+  await expect(page.locator(".todo-list li")).toHaveCount(2);
+});
