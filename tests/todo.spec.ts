@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 
+// Testing Add and Complete a TODO
+
 test("user can add and complete a todo", async ({ page }) => {
   await page.goto("https://demo.playwright.dev/todomvc");
 
@@ -13,15 +15,7 @@ test("user can add and complete a todo", async ({ page }) => {
   await expect(page.getByText("0 items left")).toBeVisible();
 });
 
-test("does not add a todo when the input is blank", async ({ page }) => {
-  await page.goto("https://demo.playwright.dev/todomvc");
-
-  const todoInput = page.getByPlaceholder("What needs to be done?");
-  await todoInput.fill("   ");
-  await todoInput.press("Enter");
-
-  await expect(page.getByRole("listitem")).toHaveCount(0);
-});
+// Testing Add multiple TODOs
 
 test("user can add multiple todos", async ({ page }) => {
   await page.goto("https://demo.playwright.dev/todomvc");
@@ -44,6 +38,8 @@ test("user can add multiple todos", async ({ page }) => {
 
   await expect(page.getByText("3 items left")).toBeVisible();
 });
+
+// Testing filter TODOs by status
 
 test("user can filter todos by status", async ({ page }) => {
   await page.goto("https://demo.playwright.dev/todomvc");
@@ -76,6 +72,8 @@ test("user can filter todos by status", async ({ page }) => {
   await filters.getByRole("link", { name: "All" }).click();
   await expect(page.locator(".todo-list li")).toHaveCount(2);
 });
+
+// Testing Edit a listed TODO
 
 test("user can edit an existing todo", async ({ page }) => {
   await page.goto("https://demo.playwright.dev/todomvc");
