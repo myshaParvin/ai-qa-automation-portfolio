@@ -76,3 +76,23 @@ test("user can filter todos by status", async ({ page }) => {
   await filters.getByRole("link", { name: "All" }).click();
   await expect(page.locator(".todo-list li")).toHaveCount(2);
 });
+
+test("user can edit an existing todo", async ({ page }) => {
+  await page.goto("https://demo.playwright.dev/todomvc");
+
+  const originalTodo = "Review app behavior";
+  const updatedTodo = "Review app behavior carefully";
+  const input = page.getByPlaceholder("What needs to be done?");
+
+  await input.fill(originalTodo);
+  await input.press("Enter");
+
+  await page.getByText(originalTodo, { exact: true }).dblclick();
+
+  const editInput = page.locator(".todo-list li input.edit");
+  await editInput.fill(updatedTodo);
+  await editInput.press("Enter");
+
+  await expect(page.getByText(updatedTodo, { exact: true })).toBeVisible();
+  await expect(page.getByText(originalTodo, { exact: true })).toHaveCount(0);
+});

@@ -29,7 +29,7 @@ https://demo.playwright.dev/todomvc
 | TODO-002 | Submit whitespace-only input and verify no todo is created | Medium   | Automated |
 | TODO-003 | Add multiple todos and verify each appears                 | Medium   | Automated |
 | TODO-004 | Filter todos by All, Active, and Completed                 | Medium   | Automated |
-| TODO-005 | Edit an existing todo and verify the updated text          | Low      | Planned   |
+| TODO-005 | Edit an existing todo and verify the updated text          | Low      | Automated |
 
 ## Risks and assumptions
 
