@@ -1,32 +1,134 @@
+// Import Playwright's test function and assertion helpers.
 import { test, expect } from "@playwright/test";
 
-// Import Playwright's test runner and check functions.
+// Import resolve to build an absolute path to the local chatbot page.
 import { resolve } from "node:path";
 
-// Import a helper that builds a full file path.
+// Import pathToFileURL to turn that path into a browser-openable file URL.
 import { pathToFileURL } from "node:url";
 
-// Import a helper that converts a file path into a browser URL.
-
+// Define a browser test and receive its page fixture.
 test("user can send a message and receive a reply", async ({ page }) => {
-  // Define a test and give it a browser page to use.
-  const chatbotFile = pathToFileURL(
-    resolve(process.cwd(), "test-app/chatbot.html"),
-  ).href;
+  // Find chatbot.html relative to the project folder.
+  const chatbotPath = resolve(process.cwd(), "test-app/chatbot.html");
 
-  // Build a browser-friendly URL for chatbot.html in this project.
+  // Convert the Windows file path into a file:// URL.
+  const chatbotUrl = pathToFileURL(chatbotPath).href;
 
-  await page.goto(chatbotFile);
+  // Open the local chatbot page in the test browser.
+  await page.goto(chatbotUrl);
 
-  // Open the local chatbot page in the browser.
+  // Locate the message input by its visible label.
+  const messageBox = page.getByRole("textbox", { name: "Message" });
 
-  const messageBox = page.getByRole("textbox", { name: "Message" }); // Find the text box using its label.
-  const conversation = page.getByRole("region", { name: "Conversation" }); // Find the conversation area using its accessible name.
+  // Locate the conversation section by its accessible name.
+  const conversation = page.getByRole("region", { name: "Conversation" });
 
-  await messageBox.fill("Hello"); // Type Hello into the message box.
-  await page.getByRole("button", { name: "Send" }).click(); // Find and click the Send button.
+  // Locate the button the user presses to submit a message.
+  const sendButton = page.getByRole("button", { name: "Send" });
 
-  await expect(conversation).toContainText("You: Hello"); // Check that the conversation shows the message you sent.
-  await expect(conversation).toContainText("Chatbot: Thanks for chatting!"); // Check that the chatbot's reply appears.
-  await expect(messageBox).toHaveValue(""); // Check that the message box was cleared after sending.
-}); // End the test.
+  // Enter the sample message into the input.
+  await messageBox.fill("Hello");
+
+  // Submit the message by clicking Send.
+  await sendButton.click();
+
+  // Verify the user's message appears in the conversation.
+  await expect(conversation).toContainText("You: Hello");
+
+  // Verify the chatbot's reply appears too.
+  await expect(conversation).toContainText("Chatbot: Thanks for chatting!");
+
+  // Verify the app clears the input after sending.
+  await expect(messageBox).toHaveValue("");
+}); // Close the test definition.
+
+// Define a test for submitting an empty message.
+test("empty message is not added to the conversation", async ({ page }) => {
+  // Find the chatbot page in the project folder.
+  const chatbotPath = resolve(process.cwd(), "test-app/chatbot.html");
+
+  // Convert the file path into a URL the browser can open.
+  const chatbotUrl = pathToFileURL(chatbotPath).href;
+
+  // Open the chatbot page.
+  await page.goto(chatbotUrl);
+
+  // Find the message input.
+  const messageBox = page.getByRole("textbox", { name: "Message" });
+
+  // Find the conversation area.
+  const conversation = page.getByRole("region", { name: "Conversation" });
+
+  // Leave the message input empty.
+  await messageBox.fill("");
+
+  // Click Send with no message entered.
+  await page.getByRole("button", { name: "Send" }).click();
+
+  // Check that no message or reply was added.
+  await expect(conversation.locator("p")).toHaveCount(0);
+});
+// End the test.
+
+// Define a test for clearing the conversation.
+test("user can clear the conversation", async ({ page }) => {
+  // Find the chatbot page in the project folder.
+  const chatbotPath = resolve(process.cwd(), "test-app/chatbot.html");
+
+  // Convert the file path into a URL the browser can open.
+  const chatbotUrl = pathToFileURL(chatbotPath).href;
+
+  // Open the chatbot page.
+  await page.goto(chatbotUrl);
+
+  // Find the message input.
+  const messageBox = page.getByRole("textbox", { name: "Message" });
+
+  // Find the conversation area.
+  const conversation = page.getByRole("region", { name: "Conversation" });
+
+  // Type a message to create a conversation.
+  await messageBox.fill("Hello");
+
+  // Send the message.
+  await page.getByRole("button", { name: "Send" }).click();
+
+  // Confirm that the sent message appears before clearing.
+  await expect(conversation).toContainText("You: Hello");
+
+  // Click the button that clears the conversation.
+  await page.getByRole("button", { name: "Clear conversation" }).click();
+
+  // Confirm that no messages remain.
+  await expect(conversation.locator("p")).toHaveCount(0);
+});
+// End the test.
+
+// Define a test for a message containing only spaces.
+test("whitespace-only message is not added", async ({ page }) => {
+  // Find the chatbot page in the project folder.
+  const chatbotPath = resolve(process.cwd(), "test-app/chatbot.html");
+
+  // Convert the file path into a URL the browser can open.
+  const chatbotUrl = pathToFileURL(chatbotPath).href;
+
+  // Open the chatbot page.
+  await page.goto(chatbotUrl);
+
+  // Find the message input.
+  const messageBox = page.getByRole("textbox", { name: "Message" });
+
+  // Find the conversation area.
+  const conversation = page.getByRole("region", { name: "Conversation" });
+
+  // Enter spaces without any other characters.
+  await messageBox.fill("   ");
+
+  // Click Send.
+  await page.getByRole("button", { name: "Send" }).click();
+
+  // Check that no message or reply was added.
+  await expect(conversation.locator("p")).toHaveCount(0);
+});
+// End the test.
