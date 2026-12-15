@@ -38,7 +38,22 @@
       if (!message) return;
 
       addMessage("You", message);
-      addMessage("Chatbot", "Thanks for chatting!");
+      
+      // Convert the user's message to lowercase.
+      const userMessage = message.toLowerCase();
+
+      // Check whether the user is asking about the return policy.
+      if (userMessage.includes("return policy")) {
+
+        // Provide the correct return policy information.
+        addMessage("Chatbot", "You can return items within 30 days of purchase.");
+
+      } else {
+
+        // Provide the default response for other messages.
+        addMessage("Chatbot", "Thanks for chatting!");
+
+      }
       input.value = "";
     });
 

@@ -132,3 +132,32 @@ test("whitespace-only message is not added", async ({ page }) => {
   await expect(conversation.locator("p")).toHaveCount(0);
 });
 // End the test.
+
+// Verify that the chatbot provides the correct return policy.
+test("chatbot returns accurate return policy information", async ({ page }) => {
+  // Find the chatbot HTML file.
+  const chatbotPath = resolve(process.cwd(), "test-app/chatbot.html");
+
+  // Convert the file path into a browser-accessible URL.
+  const chatbotUrl = pathToFileURL(chatbotPath).href;
+
+  // Open the chatbot in the browser.
+  await page.goto(chatbotUrl);
+
+  // Locate the message input field.
+  const messageBox = page.getByRole("textbox", { name: "Message" });
+
+  // Locate the conversation area.
+  const conversation = page.getByRole("region", { name: "Conversation" });
+
+  // Enter a question about the return policy.
+  await messageBox.fill("What is your return policy?");
+
+  // Click the Send button.
+  await page.getByRole("button", { name: "Send" }).click();
+
+  // Verify that the chatbot provides the correct response.
+  await expect(conversation).toContainText(
+    "Chatbot: You can return items within 30 days of purchase.",
+  );
+});
