@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <title>Simple Chatbot</title>
 </head>
-<body>
+<body style="text-align: center;">
   <main>
     <h1>Simple Chatbot</h1>
 
@@ -15,7 +15,7 @@
       <input id="message" type="text">
       <button type="submit">Send</button>
     </form>
-
+      <br>
     <button id="clear-conversation" type="button">Clear conversation</button>
   </main>
 
@@ -39,19 +39,34 @@
 
       addMessage("You", message);
       
-      // Convert the user's message to lowercase.
-      const userMessage = message.toLowerCase();
+        // Convert the message to lowercase and remove ending punctuation.
+      const userMessage = message.toLowerCase().replace(/[?.!]+$/, "").trim();
 
-      // Check whether the user is asking about the return policy.
+      // Handle return policy questions.
       if (userMessage.includes("return policy")) {
 
-        // Provide the correct return policy information.
         addMessage("Chatbot", "You can return items within 30 days of purchase.");
 
-      } else {
+      }
 
-        // Provide the default response for other messages.
-        addMessage("Chatbot", "Thanks for chatting!");
+      // Handle ambiguous questions.
+      else if (userMessage === "how long does it take") {
+
+        addMessage("Chatbot", "Could you please clarify what you mean?");
+
+      }
+
+      // Preserve the existing greeting response.
+      else if (userMessage === "hello") {
+
+        addMessage("Chatbot", "Hi, How are you doing today?");
+
+      }
+
+      // Provide a fallback response for unsupported questions.
+      else {
+
+        addMessage("Chatbot", "Sorry, I don't have information about that.");
 
       }
       input.value = "";

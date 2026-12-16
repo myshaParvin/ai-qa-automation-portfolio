@@ -37,7 +37,9 @@ test("user can send a message and receive a reply", async ({ page }) => {
   await expect(conversation).toContainText("You: Hello");
 
   // Verify the chatbot's reply appears too.
-  await expect(conversation).toContainText("Chatbot: Thanks for chatting!");
+  await expect(conversation).toContainText(
+    "Chatbot: Hi, How are you doing today?",
+  );
 
   // Verify the app clears the input after sending.
   await expect(messageBox).toHaveValue("");
@@ -159,5 +161,65 @@ test("chatbot returns accurate return policy information", async ({ page }) => {
   // Verify that the chatbot provides the correct response.
   await expect(conversation).toContainText(
     "Chatbot: You can return items within 30 days of purchase.",
+  );
+});
+
+// Verify fallback response for unsupported questions.
+test("chatbot provides fallback for unsupported questions", async ({
+  page,
+}) => {
+  // Find the chatbot HTML file.
+  const chatbotPath = resolve(process.cwd(), "test-app/chatbot.html");
+
+  // Convert the file path into a browser-accessible URL.
+  const chatbotUrl = pathToFileURL(chatbotPath).href;
+
+  // Open the chatbot.
+  await page.goto(chatbotUrl);
+
+  // Locate the message input field.
+  const messageBox = page.getByRole("textbox", { name: "Message" });
+
+  // Locate the conversation area.
+  const conversation = page.getByRole("region", { name: "Conversation" });
+
+  // Enter an unsupported question.
+  await messageBox.fill("Do you offer free shipping?");
+
+  // Click the Send button.
+  await page.getByRole("button", { name: "Send" }).click();
+
+  // Verify the chatbot provides the expected fallback response.
+  await expect(conversation.locator("p").last()).toHaveText(
+    "Chatbot: Sorry, I don't have information about that.",
+  );
+});
+
+// Verify clarification response for ambiguous questions.
+test("chatbot asks for clarification for ambiguous input", async ({ page }) => {
+  // Find the chatbot HTML file.
+  const chatbotPath = resolve(process.cwd(), "test-app/chatbot.html");
+
+  // Convert the file path into a browser-accessible URL.
+  const chatbotUrl = pathToFileURL(chatbotPath).href;
+
+  // Open the chatbot.
+  await page.goto(chatbotUrl);
+
+  // Locate the message input field.
+  const messageBox = page.getByRole("textbox", { name: "Message" });
+
+  // Locate the conversation area.
+  const conversation = page.getByRole("region", { name: "Conversation" });
+
+  // Enter an ambiguous question.
+  await messageBox.fill("How long does it take?");
+
+  // Click the Send button.
+  await page.getByRole("button", { name: "Send" }).click();
+
+  // Verify the chatbot asks for clarification.
+  await expect(conversation.locator("p").last()).toHaveText(
+    "Chatbot: Could you please clarify what you mean?",
   );
 });
